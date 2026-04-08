@@ -1,80 +1,87 @@
--- 🔗 โหลดสคริปหลักของมึง
+-- 🔗 โหลดสคริปหลัก (แก้เป็น RAW แล้ว)
 loadstring(game:HttpGet("https://raw.githubusercontent.com/xidin861-star/Script-tsb-boots-fps-kjhj/main/Script.lua"))()
 
 repeat task.wait() until game:IsLoaded()
 
+local SoundService = game:GetService("SoundService")
 local Players = game:GetService("Players")
-local Lighting = game:GetService("Lighting")
-local player = Players.LocalPlayer
-local cam = workspace.CurrentCamera
 
--- 🌇 ตั้งเวลา 17:10
-Lighting.ClockTime = 17.17
-
--- 💇 ลบผมทุกคน
-local function removeHair(char)
-    for _,v in pairs(char:GetDescendants()) do
-        if v:IsA("Accessory") then
-            local name = v.Name:lower()
-            if name:find("hair") or name:find("hat") then
-                v:Destroy()
-            end
+-- 💥 ลบเอฟเฟคทั้งหมด (Hit / Dash / Skill)
+local function removeEffects(obj)
+    for _,v in pairs(obj:GetDescendants()) do
+        if v:IsA("ParticleEmitter")
+        or v:IsA("Trail")
+        or v:IsA("Beam")
+        or v:IsA("Explosion")
+        or v:IsA("Fire")
+        or v:IsA("Smoke")
+        or v:IsA("Sparkles") then
+            v:Destroy()
         end
     end
 end
 
-for _,plr in pairs(Players:GetPlayers()) do
-    if plr.Character then
-        removeHair(plr.Character)
-    end
-    plr.CharacterAdded:Connect(function(char)
-        task.wait(1)
-        removeHair(char)
-    end)
-end
+-- ลบในแมพ
+removeEffects(workspace)
 
-Players.PlayerAdded:Connect(function(plr)
-    plr.CharacterAdded:Connect(function(char)
-        task.wait(1)
-        removeHair(char)
-    end)
+-- ลบตอนมีของใหม่เกิด
+workspace.DescendantAdded:Connect(function(v)
+    task.wait()
+    if v:IsA("ParticleEmitter")
+    or v:IsA("Trail")
+    or v:IsA("Beam")
+    or v:IsA("Explosion")
+    or v:IsA("Fire")
+    or v:IsA("Smoke")
+    or v:IsA("Sparkles") then
+        v:Destroy()
+    end
 end)
 
--- 📱 UI
+-- 🔇 ปิดเสียงสกิล
+for _,s in pairs(SoundService:GetDescendants()) do
+    if s:IsA("Sound") then
+        s.Volume = 0
+    end
+end
+
+SoundService.DescendantAdded:Connect(function(s)
+    if s:IsA("Sound") then
+        s.Volume = 0
+    end
+end)
+
+-- 🌈 UI ขอบรุ้ง
 local gui = Instance.new("ScreenGui", game.CoreGui)
-gui.Name = "UI_1080_MODE"
+gui.Name = "RAINBOW_UI"
 gui.ResetOnSpawn = false
 
 local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0,160,0,50)
-frame.Position = UDim2.new(0,50,0,200)
+frame.Size = UDim2.new(0,220,0,120)
+frame.Position = UDim2.new(0.5,-110,0.5,-60)
 frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
 frame.Active = true
 frame.Draggable = true
 
-local btn = Instance.new("TextButton", frame)
-btn.Size = UDim2.new(1,0,1,0)
-btn.Text = "1080×1080 : OFF"
-btn.TextColor3 = Color3.new(1,1,1)
-btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+-- ขอบรุ้ง
+local stroke = Instance.new("UIStroke", frame)
+stroke.Thickness = 3
 
--- 🎯 Toggle (ไม่มีขอบดำ)
-local enabled = false
-local oldFov = cam.FieldOfView
-
-btn.MouseButton1Click:Connect(function()
-    enabled = not enabled
-    
-    if enabled then
-        btn.Text = "1080×1080 : ON"
-        
-        -- 🎬 ปรับมุมมองให้แคบลง (เหมือนซูม square)
-        cam.FieldOfView = 50
-        
-    else
-        btn.Text = "1080×1080 : OFF"
-        cam.FieldOfView = oldFov
+-- ไล่สีรุ้ง
+spawn(function()
+    while true do
+        for i = 0,1,0.01 do
+            stroke.Color = Color3.fromHSV(i,1,1)
+            task.wait()
+        end
     end
 end)
 
-print("🔥 1080x1080 NO BLACK BAR LOADED")
+-- ข้อความ
+local text = Instance.new("TextLabel", frame)
+text.Size = UDim2.new(1,0,1,0)
+text.BackgroundTransparency = 1
+text.Text = "FPS BOOST ACTIVE"
+text.TextColor3 = Color3.new(1,1,1)
+
+print("🔥 เอฟเฟคหาย + เสียงหาย + UI รุ้ง พร้อมใช้")
